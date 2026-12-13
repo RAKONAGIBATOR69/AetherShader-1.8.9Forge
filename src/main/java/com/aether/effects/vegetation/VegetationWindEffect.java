@@ -28,7 +28,7 @@ import org.lwjgl.opengl.GL13;
  */
 public final class VegetationWindEffect extends AetherEffect {
 
-    private static final int MAX_FOLIAGE_ENTRIES = 2200;
+    private static final int MAX_FOLIAGE_ENTRIES = 3600;
 
     private ShaderProgram vegShader;
     // Stride 10 floats: x, y, z, amp, freq, isCrossPlant, uMin, uMax, vMin, vMax
@@ -128,10 +128,8 @@ public final class VegetationWindEffect extends AetherEffect {
             float b = foliageColors[c + 2];
 
             if (isCross > 0.5f) {
-                // Cross-quad (tall grass / flowers): bottom anchored (normal.y = 0), top swaying (normal.y = 1)
                 emitCrossPlant(wr, x, y, z, amp, freq, u0, u1, v0, v1, r, g, b);
             } else {
-                // Leaf canopy subtle sway on exposed top/outer corners
                 emitLeafCanopyFace(wr, x, y, z, amp, freq, u0, u1, v0, v1, r, g, b);
             }
         }
@@ -149,13 +147,11 @@ public final class VegetationWindEffect extends AetherEffect {
         double z0 = z + 0.15, z1 = z + 0.85;
         double y0 = y, y1 = y + 0.90;
 
-        // Diagonal 1
         wr.pos(x0, y0, z0).tex(u0, v1).color(r, g, b, 1f).normal(amp, 0.0f, freq).endVertex();
         wr.pos(x0, y1, z0).tex(u0, v0).color(r, g, b, 1f).normal(amp, 1.0f, freq).endVertex();
         wr.pos(x1, y1, z1).tex(u1, v0).color(r, g, b, 1f).normal(amp, 1.0f, freq).endVertex();
         wr.pos(x1, y0, z1).tex(u1, v1).color(r, g, b, 1f).normal(amp, 0.0f, freq).endVertex();
 
-        // Diagonal 2
         wr.pos(x0, y0, z1).tex(u0, v1).color(r, g, b, 1f).normal(amp, 0.0f, freq).endVertex();
         wr.pos(x0, y1, z1).tex(u0, v0).color(r, g, b, 1f).normal(amp, 1.0f, freq).endVertex();
         wr.pos(x1, y1, z0).tex(u1, v0).color(r, g, b, 1f).normal(amp, 1.0f, freq).endVertex();
@@ -165,24 +161,46 @@ public final class VegetationWindEffect extends AetherEffect {
     private static void emitLeafCanopyFace(WorldRenderer wr, double x, double y, double z,
                                            float amp, float freq, float u0, float u1, float v0, float v1,
                                            float r, float g, float b) {
-        double yTop = y + 1.005;
-        wr.pos(x,       yTop, z      ).tex(u0, v0).color(r, g, b, 1f).normal(amp, 1.0f, freq).endVertex();
-        wr.pos(x,       yTop, z + 1.0).tex(u0, v1).color(r, g, b, 1f).normal(amp, 1.0f, freq).endVertex();
-        wr.pos(x + 1.0, yTop, z + 1.0).tex(u1, v1).color(r, g, b, 1f).normal(amp, 1.0f, freq).endVertex();
-        wr.pos(x + 1.0, yTop, z      ).tex(u1, v0).color(r, g, b, 1f).normal(amp, 1.0f, freq).endVertex();
+        double yBot = y - 0.01;
+        double yTop = y + 1.01;
+        double x0 = x - 0.01, x1 = x + 1.01;
+        double z0 = z - 0.01, z1 = z + 1.01;
 
-        // Subtle swaying outer leaf skirt so tree canopies move from side angles too
-        double x0 = x - 0.004, x1 = x + 1.004;
-        double z0 = z - 0.004, z1 = z + 1.004;
-        wr.pos(x0, y,    z0).tex(u0, v1).color(r * 0.92f, g * 0.92f, b * 0.92f, 1f).normal(amp, 0.55f, freq).endVertex();
+        // Top
+        wr.pos(x0, yTop, z0).tex(u0, v0).color(r, g, b, 1f).normal(amp, 1.0f, freq).endVertex();
+        wr.pos(x0, yTop, z1).tex(u0, v1).color(r, g, b, 1f).normal(amp, 1.0f, freq).endVertex();
+        wr.pos(x1, yTop, z1).tex(u1, v1).color(r, g, b, 1f).normal(amp, 1.0f, freq).endVertex();
+        wr.pos(x1, yTop, z0).tex(u1, v0).color(r, g, b, 1f).normal(amp, 1.0f, freq).endVertex();
+
+        // Bottom overhang
+        wr.pos(x0, yBot, z0).tex(u0, v0).color(r * 0.78f, g * 0.78f, b * 0.78f, 1f).normal(amp, 0.65f, freq).endVertex();
+        wr.pos(x1, yBot, z0).tex(u1, v0).color(r * 0.78f, g * 0.78f, b * 0.78f, 1f).normal(amp, 0.65f, freq).endVertex();
+        wr.pos(x1, yBot, z1).tex(u1, v1).color(r * 0.78f, g * 0.78f, b * 0.78f, 1f).normal(amp, 0.65f, freq).endVertex();
+        wr.pos(x0, yBot, z1).tex(u0, v1).color(r * 0.78f, g * 0.78f, b * 0.78f, 1f).normal(amp, 0.65f, freq).endVertex();
+
+        // North (-Z)
+        wr.pos(x0, yBot, z0).tex(u0, v1).color(r * 0.88f, g * 0.88f, b * 0.88f, 1f).normal(amp, 0.70f, freq).endVertex();
         wr.pos(x0, yTop, z0).tex(u0, v0).color(r, g, b, 1f).normal(amp, 1.0f, freq).endVertex();
         wr.pos(x1, yTop, z0).tex(u1, v0).color(r, g, b, 1f).normal(amp, 1.0f, freq).endVertex();
-        wr.pos(x1, y,    z0).tex(u1, v1).color(r * 0.92f, g * 0.92f, b * 0.92f, 1f).normal(amp, 0.55f, freq).endVertex();
+        wr.pos(x1, yBot, z0).tex(u1, v1).color(r * 0.88f, g * 0.88f, b * 0.88f, 1f).normal(amp, 0.70f, freq).endVertex();
 
-        wr.pos(x1, y,    z1).tex(u0, v1).color(r * 0.92f, g * 0.92f, b * 0.92f, 1f).normal(amp, 0.55f, freq).endVertex();
+        // South (+Z)
+        wr.pos(x1, yBot, z1).tex(u0, v1).color(r * 0.88f, g * 0.88f, b * 0.88f, 1f).normal(amp, 0.70f, freq).endVertex();
         wr.pos(x1, yTop, z1).tex(u0, v0).color(r, g, b, 1f).normal(amp, 1.0f, freq).endVertex();
         wr.pos(x0, yTop, z1).tex(u1, v0).color(r, g, b, 1f).normal(amp, 1.0f, freq).endVertex();
-        wr.pos(x0, y,    z1).tex(u1, v1).color(r * 0.92f, g * 0.92f, b * 0.92f, 1f).normal(amp, 0.55f, freq).endVertex();
+        wr.pos(x0, yBot, z1).tex(u1, v1).color(r * 0.88f, g * 0.88f, b * 0.88f, 1f).normal(amp, 0.70f, freq).endVertex();
+
+        // West (-X)
+        wr.pos(x0, yBot, z1).tex(u0, v1).color(r * 0.85f, g * 0.85f, b * 0.85f, 1f).normal(amp, 0.70f, freq).endVertex();
+        wr.pos(x0, yTop, z1).tex(u0, v0).color(r, g, b, 1f).normal(amp, 1.0f, freq).endVertex();
+        wr.pos(x0, yTop, z0).tex(u1, v0).color(r, g, b, 1f).normal(amp, 1.0f, freq).endVertex();
+        wr.pos(x0, yBot, z0).tex(u1, v1).color(r * 0.85f, g * 0.85f, b * 0.85f, 1f).normal(amp, 0.70f, freq).endVertex();
+
+        // East (+X)
+        wr.pos(x1, yBot, z0).tex(u0, v1).color(r * 0.85f, g * 0.85f, b * 0.85f, 1f).normal(amp, 0.70f, freq).endVertex();
+        wr.pos(x1, yTop, z0).tex(u0, v0).color(r, g, b, 1f).normal(amp, 1.0f, freq).endVertex();
+        wr.pos(x1, yTop, z1).tex(u1, v0).color(r, g, b, 1f).normal(amp, 1.0f, freq).endVertex();
+        wr.pos(x1, yBot, z1).tex(u1, v1).color(r * 0.85f, g * 0.85f, b * 0.85f, 1f).normal(amp, 0.70f, freq).endVertex();
     }
 
     private void rebuildFoliageCacheIfNeeded(RenderContext ctx) {
@@ -203,11 +221,11 @@ public final class VegetationWindEffect extends AetherEffect {
         lastScanZ = camZ;
         foliageCount = 0;
 
-        int radius = 16;
+        int radius = 22;
         int minX = (int) Math.floor(camX) - radius;
         int maxX = (int) Math.floor(camX) + radius;
         int minY = Math.max(1, (int) Math.floor(camY) - 8);
-        int maxY = Math.min(254, (int) Math.floor(camY) + 12);
+        int maxY = Math.min(254, (int) Math.floor(camY) + 16);
         int minZ = (int) Math.floor(camZ) - radius;
         int maxZ = (int) Math.floor(camZ) + radius;
 
@@ -227,25 +245,25 @@ public final class VegetationWindEffect extends AetherEffect {
 
                     if (block instanceof BlockTallGrass || block instanceof BlockFlower) {
                         isCross = true;
-                        amp = 0.11f;
-                        freq = 2.1f;
+                        amp = 0.155f;
+                        freq = 2.3f;
                     } else if (block instanceof BlockDoublePlant) {
                         isCross = true;
-                        amp = 0.14f;
-                        freq = 1.7f;
+                        amp = 0.19f;
+                        freq = 1.9f;
                     } else if (block instanceof BlockLeaves) {
-                        scratchPos.set(x, y + 1, z);
-                        if (ctx.mc.theWorld.getBlockState(scratchPos).getBlock().isOpaqueCube()) {
+                        // Animate all outer / exposed leaf blocks (top, sides, or bottom overhang)
+                        if (!hasExposedLeafFace(ctx, x, y, z)) {
                             continue;
                         }
                         scratchPos.set(x, y, z);
                         isCross = false;
-                        amp = 0.045f;
-                        freq = 1.25f;
+                        amp = 0.105f;
+                        freq = 1.65f;
                     } else if (block instanceof BlockVine) {
                         isCross = true;
-                        amp = 0.065f;
-                        freq = 1.5f;
+                        amp = 0.11f;
+                        freq = 1.75f;
                     } else {
                         continue;
                     }
@@ -281,6 +299,21 @@ public final class VegetationWindEffect extends AetherEffect {
                 }
             }
         }
+    }
+
+    private boolean hasExposedLeafFace(RenderContext ctx, int x, int y, int z) {
+        scratchPos.set(x, y + 1, z);
+        if (ctx.mc.theWorld.isAirBlock(scratchPos)) return true;
+        scratchPos.set(x, y - 1, z);
+        if (ctx.mc.theWorld.isAirBlock(scratchPos)) return true;
+        scratchPos.set(x + 1, y, z);
+        if (ctx.mc.theWorld.isAirBlock(scratchPos)) return true;
+        scratchPos.set(x - 1, y, z);
+        if (ctx.mc.theWorld.isAirBlock(scratchPos)) return true;
+        scratchPos.set(x, y, z + 1);
+        if (ctx.mc.theWorld.isAirBlock(scratchPos)) return true;
+        scratchPos.set(x, y, z - 1);
+        return ctx.mc.theWorld.isAirBlock(scratchPos);
     }
 
     @Override

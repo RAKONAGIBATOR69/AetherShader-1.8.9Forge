@@ -135,7 +135,7 @@ public final class WorldRenderHooks {
         float ndcY = inFront ? (tempVec4[1] / tempVec4[3]) : 0.0f;
         float uvX = ndcX * 0.5f + 0.5f;
         float uvY = ndcY * 0.5f + 0.5f;
-        boolean visible = inFront && dy > -0.15f && uvX >= -0.4f && uvX <= 1.4f && uvY >= -0.4f && uvY <= 1.4f;
+        boolean visible = inFront && dy > -0.22f && uvX >= -0.65f && uvX <= 1.65f && uvY >= -0.65f && uvY <= 1.65f;
 
         if (isSun) {
             sunScreenVisible = visible;

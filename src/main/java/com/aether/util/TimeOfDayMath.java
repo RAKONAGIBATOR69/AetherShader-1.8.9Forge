@@ -53,18 +53,18 @@ public final class TimeOfDayMath {
         float day = computeDayFactor(sunY);
         float twilight = computeTwilightFactor(sunY);
 
-        // Night moon tint -> dawn/dusk warm amber -> crisp daylight
-        float nightR = 0.24f, nightG = 0.32f, nightB = 0.52f;
-        float dayR = 1.00f, dayG = 0.96f, dayB = 0.90f;
-        float twiR = 1.00f, twiG = 0.56f, twiB = 0.30f;
+        // Night moon tint -> dawn/dusk warm peach-amber -> balanced natural daylight
+        float nightR = 0.22f, nightG = 0.30f, nightB = 0.50f;
+        float dayR = 1.00f, dayG = 0.93f, dayB = 0.84f;
+        float twiR = 1.00f, twiG = 0.58f, twiB = 0.36f;
 
         float r = lerp(nightR, dayR, day);
         float g = lerp(nightG, dayG, day);
         float b = lerp(nightB, dayB, day);
 
-        r = lerp(r, twiR, twilight * 0.72f);
-        g = lerp(g, twiG, twilight * 0.72f);
-        b = lerp(b, twiB, twilight * 0.72f);
+        r = lerp(r, twiR, twilight * 0.78f);
+        g = lerp(g, twiG, twilight * 0.78f);
+        b = lerp(b, twiB, twilight * 0.78f);
 
         // Overcast storm desaturation
         float lum = r * 0.299f + g * 0.587f + b * 0.114f;
@@ -81,20 +81,20 @@ public final class TimeOfDayMath {
         float day = computeDayFactor(sunY);
         float twilight = computeTwilightFactor(sunY);
 
-        float nightR = 0.05f, nightG = 0.07f, nightB = 0.14f;
-        float dayR = 0.68f, dayG = 0.82f, dayB = 0.98f;
-        float twiR = 0.92f, twiG = 0.55f, twiB = 0.38f;
+        float nightR = 0.04f, nightG = 0.06f, nightB = 0.13f;
+        float dayR = 0.84f, dayG = 0.78f, dayB = 0.76f;
+        float twiR = 0.96f, twiG = 0.64f, twiB = 0.52f;
 
         float r = lerp(nightR, dayR, day);
         float g = lerp(nightG, dayG, day);
         float b = lerp(nightB, dayB, day);
 
-        r = lerp(r, twiR, twilight * 0.65f);
-        g = lerp(g, twiG, twilight * 0.65f);
-        b = lerp(b, twiB, twilight * 0.65f);
+        r = lerp(r, twiR, twilight * 0.80f);
+        g = lerp(g, twiG, twilight * 0.80f);
+        b = lerp(b, twiB, twilight * 0.80f);
 
         float storm = clamp(rainStrength * 0.65f, 0.0f, 0.8f);
-        float stormGray = lerp(0.18f, 0.48f, day);
+        float stormGray = lerp(0.18f, 0.46f, day);
         outRgb[0] = lerp(r, stormGray * 0.92f, storm);
         outRgb[1] = lerp(g, stormGray * 0.96f, storm);
         outRgb[2] = lerp(b, stormGray * 1.05f, storm);

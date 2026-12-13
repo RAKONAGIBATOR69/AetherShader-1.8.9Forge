@@ -53,14 +53,16 @@ void main() {
     vec3 result = base.rgb;
     float dither = bayer4x4(gl_FragCoord.xy);
 
-    // 1. Bayer-jittered crepuscular rays filtering smoothly through tree leaves & gaps
+    // 1. Bayer-jittered crepuscular rays filtering cleanly through tree leaves & narrow canopy gaps
     if (uStrength > 0.001) {
         int count = uSamples;
         if (count > 24) count = 24;
-        if (count < 4) count = 4;
+        if (count < 6) count = 6;
 
-        vec2 delta = (vTexCoord - uLightScreenPos) * (0.82 / float(count));
-        vec2 coord = vTexCoord - delta * dither;
+        vec2 rayDir = vTexCoord - uLightScreenPos;
+        vec2 delta = rayDir * (0.90 / float(count));
+        vec2 perp = vec2(-delta.y, delta.x) * 0.35;
+        vec2 coord = vTexCoord - delta * dither + perp * (dither - 0.5);
         float illumDecay = 1.0;
         float accum = 0.0;
 
@@ -69,19 +71,25 @@ void main() {
             coord -= delta;
             vec2 clamped = clamp(coord, 0.001, 0.999);
             float d = texture2D(uDepth, clamped).r;
-            // Sky gaps inside alpha-cutout leaves (depth near 1.0) pass crepuscular light shafts
-            float isSky = smoothstep(0.9965, 0.9992, d);
+            // Catch sky gaps (depth ~1.0) and thin outer leaf fringes so shafts pour around & through tree crowns
+            float dSide = texture2D(uDepth, clamp(clamped + uTexelSize * 2.0, 0.001, 0.999)).r;
+            float skyHit = smoothstep(0.992, 0.9988, max(d, dSide * 0.9995));
+            // Allow distant hazy terrain fringes near horizon to softly scatter light too
+            float edgeTransmit = smoothstep(0.96, 0.996, d) * 0.28;
+            float isSky = max(skyHit, edgeTransmit);
+
             vec3 sCol = texture2D(uScene, clamped).rgb;
-            float lum = clamp(dot(sCol, vec3(0.299, 0.587, 0.114)), 0.15, 1.35);
+            float lum = clamp(dot(sCol, vec3(0.299, 0.587, 0.114)), 0.25, 1.45);
             accum += isSky * lum * illumDecay;
-            illumDecay *= 0.925;
+            illumDecay *= 0.955;
         }
 
-        vec2 aspectDelta = vTexCoord - uLightScreenPos;
+        vec2 aspectDelta = rayDir;
         aspectDelta.x *= uAspect;
-        float radialFade = 1.0 - smoothstep(0.05, 1.35, length(aspectDelta));
-        float shaft = (accum / float(count)) * uStrength * radialFade;
-        result += uRayColor * shaft;
+        float radialFade = 1.0 - smoothstep(0.08, 1.48, length(aspectDelta));
+        float shaft = (accum / float(count)) * 1.55 * uStrength * radialFade;
+        // Soft screen-blend avoids harsh white clipping while preserving rich golden shafts
+        result += uRayColor * shaft * (1.0 - result * 0.32);
     }
 
     // 2. Soft 5-tap leaf/terrain occluded sun & moon lens flare (glare + bokeh ghosts)

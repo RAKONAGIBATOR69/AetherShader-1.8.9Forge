@@ -97,20 +97,22 @@ public final class GodRaysEffect extends AetherEffect {
 
         float stormFade = 1.0f - ctx.worldHooks.rainStrength * 0.85f;
         ctx.uniforms.setFloat(godRaysShader.getUniformLocation("uLensFlareStrength"),
-                (useSun ? 0.58f : 0.20f) * stormFade);
+                (useSun ? 0.62f : 0.22f) * stormFade);
 
         if (useSun) {
             ctx.uniforms.setVec2(godRaysShader.getUniformLocation("uLightScreenPos"),
                     ctx.worldHooks.sunScreenX, ctx.worldHooks.sunScreenY);
             ctx.uniforms.setVec3(godRaysShader.getUniformLocation("uRayColor"),
-                    ctx.worldHooks.lightColor[0], ctx.worldHooks.lightColor[1] * 0.94f, ctx.worldHooks.lightColor[2] * 0.80f);
-            float strength = (0.34f + 0.16f * ctx.worldHooks.twilightFactor) * stormFade;
+                    Math.min(1.0f, ctx.worldHooks.lightColor[0] * 1.04f),
+                    ctx.worldHooks.lightColor[1] * 0.88f,
+                    ctx.worldHooks.lightColor[2] * 0.72f);
+            float strength = (0.58f + 0.36f * ctx.worldHooks.twilightFactor) * stormFade;
             ctx.uniforms.setFloat(godRaysShader.getUniformLocation("uStrength"), strength);
         } else {
             ctx.uniforms.setVec2(godRaysShader.getUniformLocation("uLightScreenPos"),
                     ctx.worldHooks.moonScreenX, ctx.worldHooks.moonScreenY);
-            ctx.uniforms.setVec3(godRaysShader.getUniformLocation("uRayColor"), 0.58f, 0.72f, 1.0f);
-            ctx.uniforms.setFloat(godRaysShader.getUniformLocation("uStrength"), 0.22f * stormFade);
+            ctx.uniforms.setVec3(godRaysShader.getUniformLocation("uRayColor"), 0.56f, 0.72f, 1.0f);
+            ctx.uniforms.setFloat(godRaysShader.getUniformLocation("uStrength"), 0.34f * stormFade);
         }
 
         ctx.drawFullscreenQuad(godRaysShader);

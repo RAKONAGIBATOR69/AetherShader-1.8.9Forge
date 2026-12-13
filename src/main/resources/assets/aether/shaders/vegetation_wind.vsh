@@ -21,14 +21,14 @@ void main() {
     float weight = gl_Normal.y;
     float freq = gl_Normal.z;
 
-    float phase = wPos.x * 0.73 + wPos.z * 0.61 + wPos.y * 0.37;
+    float phase = wPos.x * 0.78 + wPos.z * 0.64 + wPos.y * 0.42;
     float t = uTime * uWindSpeed * freq;
     // Traveling meadow/forest gust envelope
-    float gust = 0.65 + 0.50 * sin(wPos.x * 0.14 + wPos.z * 0.11 - uTime * uWindSpeed * 0.85);
+    float gust = 0.72 + 0.55 * sin(wPos.x * 0.16 + wPos.z * 0.12 - uTime * uWindSpeed * 0.95);
 
-    float swayX = (sin(t + phase) * 0.70 + sin(t * 2.17 + phase * 1.7) * 0.30) * amp * weight * gust;
-    float swayY = sin(t * 1.45 + phase * 1.1) * amp * 0.22 * weight * gust;
-    float swayZ = (cos(t * 0.89 + phase * 1.3) * 0.68) * amp * weight * gust;
+    float swayX = (sin(t + phase) * 0.74 + sin(t * 2.27 + phase * 1.65) * 0.34) * amp * weight * gust;
+    float swayY = sin(t * 1.55 + phase * 1.15) * amp * 0.32 * weight * gust;
+    float swayZ = (cos(t * 0.94 + phase * 1.28) * 0.72 + cos(t * 1.95 - phase) * 0.24) * amp * weight * gust;
 
     pos.x += swayX;
     pos.y += swayY;

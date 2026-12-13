@@ -41,41 +41,45 @@ void main() {
     vec3 dir = normalize(vWorldDir);
     float up = clamp(dir.y, 0.0, 1.0);
 
-    // Vibrant Reimagined-inspired atmospheric sky palette
-    vec3 dayZenith = vec3(0.16, 0.46, 0.90);
-    vec3 dayHorizon = vec3(0.60, 0.82, 0.98);
-    vec3 nightZenith = vec3(0.014, 0.024, 0.068);
-    vec3 nightHorizon = vec3(0.052, 0.085, 0.175);
-    vec3 twiHorizon = vec3(0.98, 0.52, 0.26);
+    // Soft atmospheric sky palette matching warm peach-gold atmospheric reference
+    vec3 dayZenith = vec3(0.24, 0.50, 0.86);
+    vec3 dayHorizon = vec3(0.84, 0.82, 0.84);
+    vec3 nightZenith = vec3(0.012, 0.022, 0.062);
+    vec3 nightHorizon = vec3(0.050, 0.080, 0.165);
+    vec3 twiHorizon = vec3(1.00, 0.68, 0.54);
+    vec3 twiZenith = vec3(0.56, 0.50, 0.68);
 
     vec3 zenith = mix(nightZenith, dayZenith, uDayFactor);
+    zenith = mix(zenith, twiZenith, uTwilightFactor * 0.52);
+
     vec3 horizon = mix(nightHorizon, dayHorizon, uDayFactor);
-    horizon = mix(horizon, twiHorizon, uTwilightFactor * 0.78);
+    horizon = mix(horizon, twiHorizon, max(uTwilightFactor * 0.85, uDayFactor * 0.32));
 
     // Smooth storm overcast blending
-    vec3 stormColor = mix(vec3(0.14, 0.16, 0.21), vec3(0.44, 0.50, 0.57), uDayFactor);
+    vec3 stormColor = mix(vec3(0.14, 0.16, 0.21), vec3(0.46, 0.50, 0.56), uDayFactor);
     zenith = mix(zenith, stormColor * 0.86, uRainStrength * 0.80);
     horizon = mix(horizon, mix(uFogColor, stormColor, 0.5), uRainStrength * 0.74);
 
-    float grad = pow(1.0 - up, 2.3);
+    float grad = pow(1.0 - up, 1.9);
     vec3 sky = mix(zenith, horizon, grad);
 
-    // Crisp sun disc + warm Mie forward scattering
+    // Wide warm Mie atmospheric glow around sun + crisp disc (gives the hazy peach-gold sky look)
     float sunCos = max(dot(dir, normalize(uSunDir)), 0.0);
-    float sunHalo = pow(sunCos, 9.0) * 0.34 + pow(sunCos, 96.0) * 0.70;
+    float mieWide = pow(sunCos, 2.2) * (0.28 + 0.34 * uTwilightFactor) * smoothstep(-0.08, 0.35, 1.0 - up);
+    float sunHalo = pow(sunCos, 8.0) * 0.36 + pow(sunCos, 72.0) * 0.62;
     float sunDisc = smoothstep(0.9985, 0.9994, sunCos);
-    vec3 sunCol = mix(vec3(1.0, 0.56, 0.24), vec3(1.0, 0.96, 0.84), uDayFactor);
-    float sunVis = (1.0 - uRainStrength * 0.86) * smoothstep(-0.10, 0.10, uSunDir.y);
-    sky += sunCol * (sunHalo + sunDisc * 1.45) * sunVis;
+    vec3 sunCol = mix(vec3(1.0, 0.64, 0.44), vec3(1.0, 0.90, 0.76), uDayFactor);
+    float sunVis = (1.0 - uRainStrength * 0.86) * smoothstep(-0.14, 0.08, uSunDir.y);
+    sky += vec3(1.0, 0.74, 0.56) * mieWide * sunVis;
+    sky += sunCol * (sunHalo + sunDisc * 1.25) * sunVis;
 
     // Moon glow, stars, and subtle low-cost night aurora veil
     float moonCos = max(dot(dir, normalize(uMoonDir)), 0.0);
-    float moonHalo = pow(moonCos, 32.0) * 0.22 + smoothstep(0.9988, 0.9995, moonCos) * 0.55;
+    float moonHalo = pow(moonCos, 28.0) * 0.22 + smoothstep(0.9988, 0.9995, moonCos) * 0.55;
     float nightVis = (1.0 - uDayFactor) * (1.0 - uRainStrength * 0.90);
     sky += vec3(0.68, 0.78, 0.98) * moonHalo * nightVis * smoothstep(-0.08, 0.12, uMoonDir.y);
 
-    if (nightVis > 0.05 && dir.y > 0.05) {
-        // Subtle emerald-cyan aurora curtain high in the night sky (2 trig ops)
+    if (nightVis > 0.05 && dir.y > 0.04) {
         float aurBand = sin(dir.x * 5.5 + uTime * 0.12 + sin(dir.z * 3.2 - uTime * 0.08));
         float aurMask = smoothstep(0.25, 0.95, aurBand) * smoothstep(0.12, 0.55, dir.y) * (1.0 - smoothstep(0.60, 0.95, dir.y));
         sky += mix(vec3(0.08, 0.55, 0.42), vec3(0.18, 0.40, 0.72), dir.x * 0.5 + 0.5) * aurMask * nightVis * 0.14;
@@ -89,10 +93,9 @@ void main() {
         }
     }
 
-    // Smooth horizon-to-fog blending + ordered 4x4 Bayer dither for artifact-free 8-bit weak-PC sky
-    sky = mix(uFogColor, sky, smoothstep(-0.08, 0.22, dir.y));
-    sky += (bayer4x4(gl_FragCoord.xy) - 0.5) / 128.0;
+    // Smooth horizon-to-fog blending + ordered 4x4 Bayer dither (opaque alpha=1.0 prevents vanilla sky bleed)
+    sky = mix(uFogColor, sky, smoothstep(-0.04, 0.24, dir.y));
+    sky += (bayer4x4(gl_FragCoord.xy) - 0.5) / 160.0;
 
-    float alpha = smoothstep(-0.08, 0.22, dir.y) * 0.80;
-    gl_FragColor = vec4(max(sky, vec3(0.0)), alpha);
+    gl_FragColor = vec4(max(sky, vec3(0.0)), 1.0);
 }

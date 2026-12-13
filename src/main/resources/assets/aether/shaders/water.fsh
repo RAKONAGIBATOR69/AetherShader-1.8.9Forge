@@ -27,27 +27,27 @@ void main() {
     float fresnel = pow(1.0 - ndotv, 3.1);
 
     vec3 reflDir = reflect(-viewDir, normal);
-    vec3 skyZenith = mix(vec3(0.04, 0.08, 0.18), vec3(0.20, 0.50, 0.92), uDayFactor);
-    vec3 skyHorizon = mix(vec3(0.10, 0.15, 0.26), uFogColor, 0.78);
-    vec3 envRefl = mix(skyHorizon, skyZenith, clamp(reflDir.y, 0.0, 1.0));
+    vec3 skyZenith = mix(vec3(0.04, 0.08, 0.17), vec3(0.24, 0.48, 0.84), uDayFactor);
+    vec3 skyHorizon = mix(vec3(0.08, 0.13, 0.24), uFogColor, 0.88);
+    vec3 envRefl = mix(skyHorizon, skyZenith, clamp(reflDir.y * 1.25, 0.0, 1.0));
 
     // Specular sun/moon sparkle
     vec3 activeLight = normalize(uSunDir.y >= -0.05 ? uSunDir : -uSunDir);
     vec3 halfVec = normalize(activeLight + viewDir);
-    float spec = pow(max(dot(normal, halfVec), 0.0), 56.0);
-    vec3 specCol = mix(vec3(0.65, 0.78, 1.0), vec3(1.0, 0.94, 0.80), uDayFactor);
+    float spec = pow(max(dot(normal, halfVec), 0.0), 64.0);
+    vec3 specCol = mix(vec3(0.65, 0.78, 1.0), vec3(1.0, 0.88, 0.72), uDayFactor);
 
-    vec3 waterBase = vBiomeTint * mix(vec3(0.08, 0.18, 0.30), vec3(0.18, 0.56, 0.78), uDayFactor);
+    vec3 waterBase = vBiomeTint * mix(vec3(0.06, 0.13, 0.22), vec3(0.14, 0.36, 0.50), uDayFactor);
     vec3 color = waterBase;
     if (uEnableReflection == 1) {
-        color = mix(waterBase, envRefl, clamp(fresnel * 0.78 + 0.08, 0.0, 0.88));
+        color = mix(waterBase, envRefl, clamp(fresnel * 0.82 + 0.12, 0.0, 0.90));
     } else {
-        color = mix(waterBase, skyHorizon, fresnel * 0.38);
+        color = mix(waterBase, skyHorizon, fresnel * 0.42);
     }
-    color += specCol * spec * mix(0.32, 0.75, uDayFactor);
+    color += specCol * spec * mix(0.28, 0.65, uDayFactor);
 
     float dist = length(vLocalPos);
     float distFade = 1.0 - smoothstep(42.0, 90.0, dist);
-    float alpha = clamp((0.25 + fresnel * 0.40 + spec * 0.32) * distFade, 0.0, 0.80);
+    float alpha = clamp((0.22 + fresnel * 0.46 + spec * 0.30) * distFade, 0.0, 0.82);
     gl_FragColor = vec4(color, alpha);
 }

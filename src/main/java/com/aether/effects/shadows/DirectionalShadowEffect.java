@@ -26,7 +26,7 @@ import java.util.List;
  */
 public final class DirectionalShadowEffect extends AetherEffect {
 
-    private static final int MAX_TERRAIN_BOXES = 6400;
+    private static final int MAX_TERRAIN_BOXES = 12000;
 
     private ShaderProgram shadowShader;
     private final float[] lightView = new float[16];
@@ -92,9 +92,8 @@ public final class DirectionalShadowEffect extends AetherEffect {
         }
 
         float[] sun = ctx.worldHooks.sunDirection;
-        // Use moon direction at night if needed, or fade out near horizon
         float lx = sun[1] >= -0.05f ? sun[0] : -sun[0];
-        float ly = Math.max(0.18f, sun[1] >= -0.05f ? sun[1] : -sun[1]);
+        float ly = Math.max(0.22f, sun[1] >= -0.05f ? sun[1] : -sun[1]);
         float lz = sun[1] >= -0.05f ? sun[2] : -sun[2];
         float len = (float) Math.sqrt(lx * lx + ly * ly + lz * lz);
         lx /= len;
@@ -102,12 +101,26 @@ public final class DirectionalShadowEffect extends AetherEffect {
         lz /= len;
 
         float range = ctx.config.shadowDistance;
-        // Build camera-relative light matrices
-        MatrixMath.lookAt(lx * range, ly * range, lz * range, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, lightView);
-        MatrixMath.ortho(-range, range, -range, range, 1.0f, range * 2.5f, lightProj);
+        double camX = ctx.worldHooks.cameraX;
+        double camY = ctx.worldHooks.cameraY;
+        double camZ = ctx.worldHooks.cameraZ;
+
+        // Texel-snap the orthographic frustum to a world-space grid so shadows never shimmer as the camera moves
+        float texelWorld = (2.0f * range) / Math.max(256.0f, (float) shadowTarget.width);
+        float snapX = (float) (Math.floor(camX / texelWorld) * texelWorld - camX);
+        float snapY = (float) (Math.floor(camY / texelWorld) * texelWorld - camY);
+        float snapZ = (float) (Math.floor(camZ / texelWorld) * texelWorld - camZ);
+
+        MatrixMath.lookAt(
+                snapX + lx * range, snapY + ly * range, snapZ + lz * range,
+                snapX, snapY, snapZ,
+                0.0f, 1.0f, 0.0f,
+                lightView
+        );
+        MatrixMath.ortho(-range, range, -range, range, 0.5f, range * 2.8f, lightProj);
         MatrixMath.multiply(lightProj, lightView, ctx.lightViewProj);
 
-        rebuildTerrainCastersIfNeeded(ctx, Math.min(22.0f, range * 0.72f));
+        rebuildTerrainCastersIfNeeded(ctx, Math.min(30.0f, range * 0.90f));
 
         ctx.capabilities.getFboBackend().bindFramebuffer(shadowTarget.fboId);
         GL11.glViewport(0, 0, shadowTarget.width, shadowTarget.height);
@@ -118,7 +131,9 @@ public final class DirectionalShadowEffect extends AetherEffect {
         GlStateManager.disableBlend();
         GlStateManager.disableAlpha();
         GlStateManager.enableCull();
-        GlStateManager.cullFace(GL11.GL_FRONT); // Render backfaces into shadow map to reduce peter-panning
+        GlStateManager.cullFace(GL11.GL_BACK);
+        GL11.glEnable(GL11.GL_POLYGON_OFFSET_FILL);
+        GL11.glPolygonOffset(1.6f, 4.0f);
         GlStateManager.colorMask(false, false, false, false);
 
         shadowShader.bind();
@@ -127,10 +142,6 @@ public final class DirectionalShadowEffect extends AetherEffect {
         Tessellator tess = Tessellator.getInstance();
         WorldRenderer wr = tess.getWorldRenderer();
         wr.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION);
-
-        double camX = ctx.worldHooks.cameraX;
-        double camY = ctx.worldHooks.cameraY;
-        double camZ = ctx.worldHooks.cameraZ;
 
         for (int i = 0; i < terrainBoxCount; i++) {
             int base = i * 6;
@@ -153,8 +164,8 @@ public final class DirectionalShadowEffect extends AetherEffect {
         tess.draw();
         ShaderProgram.unbind();
 
+        GL11.glDisable(GL11.GL_POLYGON_OFFSET_FILL);
         GlStateManager.colorMask(true, true, true, true);
-        GlStateManager.cullFace(GL11.GL_BACK);
         ctx.capabilities.getFboBackend().bindFramebuffer(ctx.mc.getFramebuffer().framebufferObject);
         GL11.glViewport(0, 0, ctx.displayWidth, ctx.displayHeight);
 
@@ -175,7 +186,7 @@ public final class DirectionalShadowEffect extends AetherEffect {
         boolean configChanged = Math.abs(scanRadius - lastScanRadius) > 0.5f
                 || ctx.config.foliageShadowsEnabled != lastFoliageFlag;
 
-        if (!moved && !configChanged && (frameCounter % 12) != 0) {
+        if (!moved && !configChanged && (frameCounter % 14) != 0) {
             return;
         }
 
@@ -186,11 +197,11 @@ public final class DirectionalShadowEffect extends AetherEffect {
         lastFoliageFlag = ctx.config.foliageShadowsEnabled;
         terrainBoxCount = 0;
 
-        int r = Math.max(8, (int) scanRadius);
+        int r = Math.max(10, (int) scanRadius);
         int minX = (int) Math.floor(camX) - r;
         int maxX = (int) Math.floor(camX) + r;
-        int minY = Math.max(0, (int) Math.floor(camY) - 10);
-        int maxY = Math.min(254, (int) Math.floor(camY) + 18);
+        int minY = Math.max(0, (int) Math.floor(camY) - 14);
+        int maxY = Math.min(254, (int) Math.floor(camY) + 24);
         int minZ = (int) Math.floor(camZ) - r;
         int maxZ = (int) Math.floor(camZ) + r;
 
@@ -211,12 +222,11 @@ public final class DirectionalShadowEffect extends AetherEffect {
                         if (block.getMaterial().isLiquid() || block.isAir(ctx.mc.theWorld, scratchPos)) {
                             continue;
                         }
-                    }
-                    // Skip fully buried opaque blocks that have an opaque block directly above
-                    scratchPos.set(x, y + 1, z);
-                    if (block.isOpaqueCube() && ctx.mc.theWorld.getBlockState(scratchPos).getBlock().isOpaqueCube()) {
+                    } else if (isBuriedOnAllSixSides(ctx, x, y, z)) {
+                        // Only skip completely enclosed underground blocks; keep walls, tree trunks, and roofs!
                         continue;
                     }
+
                     scratchPos.set(x, y, z);
                     block.setBlockBoundsBasedOnState(ctx.mc.theWorld, scratchPos);
                     float bx0 = (float) (x + block.getBlockBoundsMinX());
@@ -239,6 +249,21 @@ public final class DirectionalShadowEffect extends AetherEffect {
                 }
             }
         }
+    }
+
+    private boolean isBuriedOnAllSixSides(RenderContext ctx, int x, int y, int z) {
+        scratchPos.set(x, y + 1, z);
+        if (!ctx.mc.theWorld.getBlockState(scratchPos).getBlock().isOpaqueCube()) return false;
+        scratchPos.set(x, y - 1, z);
+        if (!ctx.mc.theWorld.getBlockState(scratchPos).getBlock().isOpaqueCube()) return false;
+        scratchPos.set(x + 1, y, z);
+        if (!ctx.mc.theWorld.getBlockState(scratchPos).getBlock().isOpaqueCube()) return false;
+        scratchPos.set(x - 1, y, z);
+        if (!ctx.mc.theWorld.getBlockState(scratchPos).getBlock().isOpaqueCube()) return false;
+        scratchPos.set(x, y, z + 1);
+        if (!ctx.mc.theWorld.getBlockState(scratchPos).getBlock().isOpaqueCube()) return false;
+        scratchPos.set(x, y, z - 1);
+        return ctx.mc.theWorld.getBlockState(scratchPos).getBlock().isOpaqueCube();
     }
 
     private static void emitBoxQuads(WorldRenderer wr, double x0, double y0, double z0, double x1, double y1, double z1) {

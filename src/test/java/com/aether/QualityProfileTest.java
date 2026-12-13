@@ -37,7 +37,7 @@ public class QualityProfileTest {
         assertTrue(cfg.moonRaysEnabled);
         assertTrue(cfg.lensFlareEnabled);
         assertTrue(cfg.shadowsEnabled);
-        assertEquals(256, cfg.shadowResolution);
+        assertEquals(512, cfg.shadowResolution);
         assertTrue(cfg.waterReflectionsEnabled);
         assertTrue(cfg.fallingLeavesEnabled);
     }
@@ -57,7 +57,7 @@ public class QualityProfileTest {
         assertTrue(cfg.volumetricCloudsEnabled);
         assertTrue(cfg.waterReflectionsEnabled);
         assertTrue(cfg.fallingLeavesEnabled);
-        assertEquals(1024, cfg.shadowResolution);
+        assertEquals(2048, cfg.shadowResolution);
     }
 
     @Test

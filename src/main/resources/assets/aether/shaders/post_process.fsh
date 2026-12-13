@@ -39,19 +39,24 @@ void main() {
 
     if (uBloomEnabled == 1) {
         vec3 bloom = texture2D(uBloom, vTexCoord).rgb;
-        col += bloom * uBloomIntensity;
+        col += bloom * uBloomIntensity * 0.75;
     }
 
-    // Lightweight ACES-inspired soft shoulder tone mapping for LDR/HDR parity
-    vec3 x = max(col, vec3(0.0));
-    col = (x * (2.25 * x + 0.10)) / (x * (2.15 * x + 0.58) + 0.06);
+    // Convert sRGB scene into linear light so tone mapping preserves deep foliage/shadows without washing out
+    vec3 lin = pow(clamp(col, 0.0, 2.0), vec3(2.2));
+    lin *= 0.88;
+
+    // Filmic ACES curve in linear space
+    vec3 x = max(lin, vec3(0.0));
+    lin = (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14);
+    col = pow(clamp(lin, 0.0, 1.0), vec3(1.0 / 2.2));
 
     // Gentle vibrance + saturation curve without clipping highlights
     float maxC = max(col.r, max(col.g, col.b));
     float minC = min(col.r, min(col.g, col.b));
     float satVal = maxC - minC;
     float lum = dot(col, vec3(0.299, 0.587, 0.114));
-    float vibSat = uSaturation * (1.0 + (1.0 - satVal) * 0.10);
+    float vibSat = uSaturation * (1.0 + (1.0 - satVal) * 0.12);
     col = mix(vec3(lum), col, vibSat);
 
     // Contrast around midpoint

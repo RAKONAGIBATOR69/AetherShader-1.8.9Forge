@@ -63,8 +63,8 @@ public final class SkyEffect extends AetherEffect {
         GlStateManager.depthFunc(GL11.GL_LEQUAL);
         GlStateManager.depthMask(false);
         GlStateManager.disableCull();
-        GlStateManager.enableBlend();
-        GlStateManager.tryBlendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO);
+        GlStateManager.disableBlend();
+        GL11.glDepthRange(1.0, 1.0);
 
         skyShader.bind();
         ctx.uniforms.setVec3(skyShader.getUniformLocation("uSunDir"), ctx.worldHooks.sunDirection);
@@ -75,39 +75,45 @@ public final class SkyEffect extends AetherEffect {
         ctx.uniforms.setFloat(skyShader.getUniformLocation("uRainStrength"), ctx.worldHooks.rainStrength);
         ctx.uniforms.setFloat(skyShader.getUniformLocation("uTime"), ctx.worldHooks.elapsedSeconds);
 
-        // Draw far sky box/dome surrounding camera at distance 140
-        float r = 140.0f;
+        // Draw enclosed sky box projected at depth=1.0 via glDepthRange(1.0, 1.0): never clips hills/chunks
+        float r = 48.0f;
         Tessellator tess = Tessellator.getInstance();
         WorldRenderer wr = tess.getWorldRenderer();
         wr.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION);
         // Top
-        wr.pos(-r, r, -r).endVertex();
-        wr.pos( r, r, -r).endVertex();
-        wr.pos( r, r,  r).endVertex();
-        wr.pos(-r, r,  r).endVertex();
-        // North
-        wr.pos(-r, -12, -r).endVertex();
-        wr.pos( r, -12, -r).endVertex();
-        wr.pos( r,  r,  -r).endVertex();
-        wr.pos(-r,  r,  -r).endVertex();
-        // South
-        wr.pos(-r, -12, r).endVertex();
-        wr.pos(-r,  r,  r).endVertex();
+        wr.pos(-r,  r, -r).endVertex();
+        wr.pos( r,  r, -r).endVertex();
         wr.pos( r,  r,  r).endVertex();
-        wr.pos( r, -12, r).endVertex();
+        wr.pos(-r,  r,  r).endVertex();
+        // Bottom (closes lower hemisphere so looking down over horizon void never leaks artifacts)
+        wr.pos(-r, -r, -r).endVertex();
+        wr.pos(-r, -r,  r).endVertex();
+        wr.pos( r, -r,  r).endVertex();
+        wr.pos( r, -r, -r).endVertex();
+        // North
+        wr.pos(-r, -r, -r).endVertex();
+        wr.pos( r, -r, -r).endVertex();
+        wr.pos( r,  r, -r).endVertex();
+        wr.pos(-r,  r, -r).endVertex();
+        // South
+        wr.pos(-r, -r, r).endVertex();
+        wr.pos(-r,  r, r).endVertex();
+        wr.pos( r,  r, r).endVertex();
+        wr.pos( r, -r, r).endVertex();
         // West
-        wr.pos(-r, -12, -r).endVertex();
-        wr.pos(-r,  r,  -r).endVertex();
-        wr.pos(-r,  r,   r).endVertex();
-        wr.pos(-r, -12,  r).endVertex();
+        wr.pos(-r, -r, -r).endVertex();
+        wr.pos(-r,  r, -r).endVertex();
+        wr.pos(-r,  r,  r).endVertex();
+        wr.pos(-r, -r,  r).endVertex();
         // East
-        wr.pos(r, -12, -r).endVertex();
-        wr.pos(r, -12,  r).endVertex();
-        wr.pos(r,  r,   r).endVertex();
-        wr.pos(r,  r,  -r).endVertex();
+        wr.pos(r, -r, -r).endVertex();
+        wr.pos(r, -r,  r).endVertex();
+        wr.pos(r,  r,  r).endVertex();
+        wr.pos(r,  r, -r).endVertex();
         tess.draw();
 
         ShaderProgram.unbind();
+        GL11.glDepthRange(0.0, 1.0);
         GlStateManager.depthMask(true);
     }
 

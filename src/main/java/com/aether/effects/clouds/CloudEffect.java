@@ -59,10 +59,14 @@ public final class CloudEffect extends AetherEffect {
         }
 
         GlStateManager.enableDepth();
+        GlStateManager.depthFunc(GL11.GL_LEQUAL);
         GlStateManager.depthMask(false);
         GlStateManager.disableCull();
         GlStateManager.enableBlend();
         GlStateManager.tryBlendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO);
+
+        float farClip = Math.max(96.0f, ctx.mc.gameSettings.renderDistanceChunks * 16.0f * 1.15f);
+        float span = Math.min(220.0f, farClip);
 
         cloudShader.bind();
         ctx.uniforms.setVec3(cloudShader.getUniformLocation("uCameraPos"),
@@ -74,12 +78,12 @@ public final class CloudEffect extends AetherEffect {
         ctx.uniforms.setFloat(cloudShader.getUniformLocation("uDayFactor"), ctx.worldHooks.dayFactor);
         ctx.uniforms.setFloat(cloudShader.getUniformLocation("uTwilightFactor"), ctx.worldHooks.twilightFactor);
         ctx.uniforms.setFloat(cloudShader.getUniformLocation("uRainStrength"), ctx.worldHooks.rainStrength);
+        ctx.uniforms.setFloat(cloudShader.getUniformLocation("uMaxDist"), span * 0.92f);
         ctx.uniforms.setInt(cloudShader.getUniformLocation("uVolumetric"), ctx.config.volumetricCloudsEnabled ? 1 : 0);
         ctx.uniforms.setInt(cloudShader.getUniformLocation("uSteps"), ctx.config.cloudSteps);
 
-        // World-height cloud plane at Y = 148
-        float planeY = (float) (148.0 - ctx.worldHooks.cameraY);
-        float span = 300.0f;
+        // World-height cloud layer at Y = 152 (stays cleanly above typical terrain without clipping far plane)
+        float planeY = (float) (152.0 - ctx.worldHooks.cameraY);
 
         Tessellator tess = Tessellator.getInstance();
         WorldRenderer wr = tess.getWorldRenderer();
