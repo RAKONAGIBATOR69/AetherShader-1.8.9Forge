@@ -28,7 +28,7 @@ import org.lwjgl.opengl.GL13;
  */
 public final class VegetationWindEffect extends AetherEffect {
 
-    private static final int MAX_FOLIAGE_ENTRIES = 1600;
+    private static final int MAX_FOLIAGE_ENTRIES = 2200;
 
     private ShaderProgram vegShader;
     // Stride 10 floats: x, y, z, amp, freq, isCrossPlant, uMin, uMax, vMin, vMax
@@ -170,6 +170,19 @@ public final class VegetationWindEffect extends AetherEffect {
         wr.pos(x,       yTop, z + 1.0).tex(u0, v1).color(r, g, b, 1f).normal(amp, 1.0f, freq).endVertex();
         wr.pos(x + 1.0, yTop, z + 1.0).tex(u1, v1).color(r, g, b, 1f).normal(amp, 1.0f, freq).endVertex();
         wr.pos(x + 1.0, yTop, z      ).tex(u1, v0).color(r, g, b, 1f).normal(amp, 1.0f, freq).endVertex();
+
+        // Subtle swaying outer leaf skirt so tree canopies move from side angles too
+        double x0 = x - 0.004, x1 = x + 1.004;
+        double z0 = z - 0.004, z1 = z + 1.004;
+        wr.pos(x0, y,    z0).tex(u0, v1).color(r * 0.92f, g * 0.92f, b * 0.92f, 1f).normal(amp, 0.55f, freq).endVertex();
+        wr.pos(x0, yTop, z0).tex(u0, v0).color(r, g, b, 1f).normal(amp, 1.0f, freq).endVertex();
+        wr.pos(x1, yTop, z0).tex(u1, v0).color(r, g, b, 1f).normal(amp, 1.0f, freq).endVertex();
+        wr.pos(x1, y,    z0).tex(u1, v1).color(r * 0.92f, g * 0.92f, b * 0.92f, 1f).normal(amp, 0.55f, freq).endVertex();
+
+        wr.pos(x1, y,    z1).tex(u0, v1).color(r * 0.92f, g * 0.92f, b * 0.92f, 1f).normal(amp, 0.55f, freq).endVertex();
+        wr.pos(x1, yTop, z1).tex(u0, v0).color(r, g, b, 1f).normal(amp, 1.0f, freq).endVertex();
+        wr.pos(x0, yTop, z1).tex(u1, v0).color(r, g, b, 1f).normal(amp, 1.0f, freq).endVertex();
+        wr.pos(x0, y,    z1).tex(u1, v1).color(r * 0.92f, g * 0.92f, b * 0.92f, 1f).normal(amp, 0.55f, freq).endVertex();
     }
 
     private void rebuildFoliageCacheIfNeeded(RenderContext ctx) {

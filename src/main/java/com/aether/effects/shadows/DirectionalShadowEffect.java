@@ -26,7 +26,7 @@ import java.util.List;
  */
 public final class DirectionalShadowEffect extends AetherEffect {
 
-    private static final int MAX_TERRAIN_BOXES = 2400;
+    private static final int MAX_TERRAIN_BOXES = 6400;
 
     private ShaderProgram shadowShader;
     private final float[] lightView = new float[16];
@@ -204,22 +204,37 @@ public final class DirectionalShadowEffect extends AetherEffect {
                     IBlockState state = ctx.mc.theWorld.getBlockState(scratchPos);
                     Block block = state.getBlock();
                     if (!block.isOpaqueCube()) {
-                        if (!ctx.config.foliageShadowsEnabled || !block.getMaterial().isSolid()) {
+                        boolean lightBlocker = block.getMaterial().blocksLight() || block.getMaterial().isSolid();
+                        if (!ctx.config.foliageShadowsEnabled && !lightBlocker) {
+                            continue;
+                        }
+                        if (block.getMaterial().isLiquid() || block.isAir(ctx.mc.theWorld, scratchPos)) {
                             continue;
                         }
                     }
-                    // Skip buried blocks that have an opaque block directly above and on sides
+                    // Skip fully buried opaque blocks that have an opaque block directly above
                     scratchPos.set(x, y + 1, z);
-                    if (ctx.mc.theWorld.getBlockState(scratchPos).getBlock().isOpaqueCube()) {
+                    if (block.isOpaqueCube() && ctx.mc.theWorld.getBlockState(scratchPos).getBlock().isOpaqueCube()) {
+                        continue;
+                    }
+                    scratchPos.set(x, y, z);
+                    block.setBlockBoundsBasedOnState(ctx.mc.theWorld, scratchPos);
+                    float bx0 = (float) (x + block.getBlockBoundsMinX());
+                    float by0 = (float) (y + block.getBlockBoundsMinY());
+                    float bz0 = (float) (z + block.getBlockBoundsMinZ());
+                    float bx1 = (float) (x + block.getBlockBoundsMaxX());
+                    float by1 = (float) (y + block.getBlockBoundsMaxY());
+                    float bz1 = (float) (z + block.getBlockBoundsMaxZ());
+                    if (bx1 <= bx0 || by1 <= by0 || bz1 <= bz0) {
                         continue;
                     }
                     int base = terrainBoxCount * 6;
-                    terrainBoxes[base] = x;
-                    terrainBoxes[base + 1] = y;
-                    terrainBoxes[base + 2] = z;
-                    terrainBoxes[base + 3] = x + 1.0f;
-                    terrainBoxes[base + 4] = y + 1.0f;
-                    terrainBoxes[base + 5] = z + 1.0f;
+                    terrainBoxes[base] = bx0;
+                    terrainBoxes[base + 1] = by0;
+                    terrainBoxes[base + 2] = bz0;
+                    terrainBoxes[base + 3] = bx1;
+                    terrainBoxes[base + 4] = by1;
+                    terrainBoxes[base + 5] = bz1;
                     terrainBoxCount++;
                 }
             }

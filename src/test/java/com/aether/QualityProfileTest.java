@@ -17,9 +17,29 @@ public class QualityProfileTest {
         assertFalse(cfg.shadowsEnabled);
         assertFalse(cfg.bloomEnabled);
         assertFalse(cfg.godRaysEnabled);
+        assertFalse(cfg.moonRaysEnabled);
+        assertFalse(cfg.lensFlareEnabled);
         assertFalse(cfg.volumetricCloudsEnabled);
         assertFalse(cfg.waterReflectionsEnabled);
+        assertFalse(cfg.fallingLeavesEnabled);
         assertTrue(cfg.renderScale < 1.0f);
+    }
+
+    @Test
+    public void testLowProfileBalancesVisualsForWeakPcs() {
+        AetherConfig cfg = new AetherConfig();
+        cfg.applyProfile(QualityProfile.LOW);
+
+        assertTrue(cfg.skyEnabled);
+        assertTrue(cfg.volumetricCloudsEnabled);
+        assertEquals(4, cfg.cloudSteps);
+        assertTrue(cfg.godRaysEnabled);
+        assertTrue(cfg.moonRaysEnabled);
+        assertTrue(cfg.lensFlareEnabled);
+        assertTrue(cfg.shadowsEnabled);
+        assertEquals(256, cfg.shadowResolution);
+        assertTrue(cfg.waterReflectionsEnabled);
+        assertTrue(cfg.fallingLeavesEnabled);
     }
 
     @Test
@@ -29,9 +49,14 @@ public class QualityProfileTest {
 
         assertTrue(cfg.ssaoEnabled);
         assertTrue(cfg.shadowsEnabled);
+        assertTrue(cfg.foliageShadowsEnabled);
         assertTrue(cfg.bloomEnabled);
         assertTrue(cfg.godRaysEnabled);
+        assertTrue(cfg.moonRaysEnabled);
+        assertTrue(cfg.lensFlareEnabled);
         assertTrue(cfg.volumetricCloudsEnabled);
+        assertTrue(cfg.waterReflectionsEnabled);
+        assertTrue(cfg.fallingLeavesEnabled);
         assertEquals(1024, cfg.shadowResolution);
     }
 

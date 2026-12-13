@@ -28,7 +28,8 @@ public final class AetherConfig {
     public int ssaoSamples = 6;
     public boolean godRaysEnabled = true;
     public int godRaySamples = 8;
-    public boolean moonRaysEnabled = false;
+    public boolean moonRaysEnabled = true;
+    public boolean lensFlareEnabled = true;
     public boolean fogEnabled = true;
     public float fogDensity = 0.55f;
     public float heightFogStrength = 0.35f;
@@ -62,6 +63,7 @@ public final class AetherConfig {
     public float particleDensity = 0.60f;
     public int maxCustomParticles = 220;
     public boolean sunbeamDustEnabled = true;
+    public boolean fallingLeavesEnabled = true;
     public boolean sparksEnabled = false;
 
     // Post-processing
@@ -143,6 +145,7 @@ public final class AetherConfig {
             godRaysEnabled = forgeConfig.getBoolean("godRaysEnabled", catLight, godRaysEnabled, "Screen-space sun shafts");
             godRaySamples = forgeConfig.getInt("godRaySamples", catLight, godRaySamples, 4, 24, "God-ray radial samples");
             moonRaysEnabled = forgeConfig.getBoolean("moonRaysEnabled", catLight, moonRaysEnabled, "Subtle moonlight shafts at night");
+            lensFlareEnabled = forgeConfig.getBoolean("lensFlareEnabled", catLight, lensFlareEnabled, "Sun & moon optical glare / lens flare");
             fogEnabled = forgeConfig.getBoolean("fogEnabled", catLight, fogEnabled, "Atmospheric and height fog");
             fogDensity = forgeConfig.getFloat("fogDensity", catLight, fogDensity, 0.0f, 1.5f, "Fog density multiplier");
             heightFogStrength = forgeConfig.getFloat("heightFogStrength", catLight, heightFogStrength, 0.0f, 1.0f, "Low-altitude mist density");
@@ -172,6 +175,7 @@ public final class AetherConfig {
             particleDensity = forgeConfig.getFloat("particleDensity", catEnv, particleDensity, 0.1f, 1.5f, "Particle density scaling");
             maxCustomParticles = forgeConfig.getInt("maxCustomParticles", catEnv, maxCustomParticles, 32, 800, "Max pooled AETHER particles");
             sunbeamDustEnabled = forgeConfig.getBoolean("sunbeamDustEnabled", catEnv, sunbeamDustEnabled, "Floating sunbeam dust motes");
+            fallingLeavesEnabled = forgeConfig.getBoolean("fallingLeavesEnabled", catEnv, fallingLeavesEnabled, "Biome-tinted falling leaves from tree canopies");
             sparksEnabled = forgeConfig.getBoolean("sparksEnabled", catEnv, sparksEnabled, "Optional subtle ambient light sparks");
 
             postProcessEnabled = forgeConfig.getBoolean("postProcessEnabled", catPost, postProcessEnabled, "Tone mapping and color grading");
@@ -199,7 +203,8 @@ public final class AetherConfig {
             forgeConfig.get(catLight, "ssaoSamples", 6).set(ssaoSamples);
             forgeConfig.get(catLight, "godRaysEnabled", true).set(godRaysEnabled);
             forgeConfig.get(catLight, "godRaySamples", 8).set(godRaySamples);
-            forgeConfig.get(catLight, "moonRaysEnabled", false).set(moonRaysEnabled);
+            forgeConfig.get(catLight, "moonRaysEnabled", true).set(moonRaysEnabled);
+            forgeConfig.get(catLight, "lensFlareEnabled", true).set(lensFlareEnabled);
             forgeConfig.get(catLight, "fogEnabled", true).set(fogEnabled);
             forgeConfig.get(catLight, "fogDensity", 0.55f).set(fogDensity);
             forgeConfig.get(catLight, "heightFogStrength", 0.35f).set(heightFogStrength);
@@ -225,6 +230,7 @@ public final class AetherConfig {
             forgeConfig.get(catEnv, "particleDensity", 0.60f).set(particleDensity);
             forgeConfig.get(catEnv, "maxCustomParticles", 220).set(maxCustomParticles);
             forgeConfig.get(catEnv, "sunbeamDustEnabled", true).set(sunbeamDustEnabled);
+            forgeConfig.get(catEnv, "fallingLeavesEnabled", true).set(fallingLeavesEnabled);
             forgeConfig.get(catEnv, "sparksEnabled", false).set(sparksEnabled);
 
             forgeConfig.get(catPost, "postProcessEnabled", true).set(postProcessEnabled);
@@ -260,6 +266,7 @@ public final class AetherConfig {
                 ssaoEnabled = false;
                 godRaysEnabled = false;
                 moonRaysEnabled = false;
+                lensFlareEnabled = false;
                 fogEnabled = true;
                 fogDensity = 0.45f;
                 heightFogStrength = 0.0f;
@@ -280,6 +287,7 @@ public final class AetherConfig {
                 particleDensity = 0.30f;
                 maxCustomParticles = 80;
                 sunbeamDustEnabled = false;
+                fallingLeavesEnabled = false;
                 sparksEnabled = false;
                 postProcessEnabled = true;
                 bloomEnabled = false;
@@ -289,33 +297,36 @@ public final class AetherConfig {
             case LOW:
                 renderScale = 0.85f;
                 lightingEnabled = true;
-                ambientStrength = 0.35f;
-                sunLightStrength = 0.75f;
+                ambientStrength = 0.36f;
+                sunLightStrength = 0.78f;
                 ssaoEnabled = false;
                 ssaoSamples = 6;
                 godRaysEnabled = true;
-                godRaySamples = 6;
-                moonRaysEnabled = false;
+                godRaySamples = 8;
+                moonRaysEnabled = true;
+                lensFlareEnabled = true;
                 fogEnabled = true;
                 fogDensity = 0.55f;
-                heightFogStrength = 0.30f;
+                heightFogStrength = 0.32f;
                 shadowsEnabled = true;
                 shadowResolution = 256;
-                shadowDistance = 20.0f;
+                shadowDistance = 24.0f;
                 shadowPcfTaps = 1;
                 foliageShadowsEnabled = false;
                 skyEnabled = true;
                 cloudsEnabled = true;
-                volumetricCloudsEnabled = false;
+                volumetricCloudsEnabled = true;
+                cloudSteps = 4;
                 waterEnabled = true;
-                waterReflectionsEnabled = false;
-                waterWaveStrength = 0.65f;
+                waterReflectionsEnabled = true;
+                waterWaveStrength = 0.70f;
                 vegetationWindEnabled = true;
-                windStrength = 0.70f;
+                windStrength = 0.75f;
                 particlesEnabled = true;
-                particleDensity = 0.55f;
-                maxCustomParticles = 180;
+                particleDensity = 0.65f;
+                maxCustomParticles = 200;
                 sunbeamDustEnabled = true;
+                fallingLeavesEnabled = true;
                 sparksEnabled = false;
                 postProcessEnabled = true;
                 bloomEnabled = false;
@@ -327,12 +338,13 @@ public final class AetherConfig {
                 renderScale = 1.0f;
                 lightingEnabled = true;
                 ambientStrength = 0.40f;
-                sunLightStrength = 0.90f;
+                sunLightStrength = 0.92f;
                 ssaoEnabled = true;
                 ssaoSamples = 8;
                 godRaysEnabled = true;
-                godRaySamples = 10;
+                godRaySamples = 12;
                 moonRaysEnabled = true;
+                lensFlareEnabled = true;
                 fogEnabled = true;
                 fogDensity = 0.60f;
                 heightFogStrength = 0.45f;
@@ -340,19 +352,21 @@ public final class AetherConfig {
                 shadowResolution = 512;
                 shadowDistance = 32.0f;
                 shadowPcfTaps = 4;
-                foliageShadowsEnabled = false;
+                foliageShadowsEnabled = true;
                 skyEnabled = true;
                 cloudsEnabled = true;
-                volumetricCloudsEnabled = false;
+                volumetricCloudsEnabled = true;
+                cloudSteps = 6;
                 waterEnabled = true;
                 waterReflectionsEnabled = true;
                 waterWaveStrength = 0.85f;
                 vegetationWindEnabled = true;
-                windStrength = 0.85f;
+                windStrength = 0.88f;
                 particlesEnabled = true;
-                particleDensity = 0.85f;
-                maxCustomParticles = 320;
+                particleDensity = 0.90f;
+                maxCustomParticles = 340;
                 sunbeamDustEnabled = true;
+                fallingLeavesEnabled = true;
                 sparksEnabled = true;
                 postProcessEnabled = true;
                 bloomEnabled = true;
@@ -369,8 +383,9 @@ public final class AetherConfig {
                 ssaoEnabled = true;
                 ssaoSamples = 12;
                 godRaysEnabled = true;
-                godRaySamples = 16;
+                godRaySamples = 18;
                 moonRaysEnabled = true;
+                lensFlareEnabled = true;
                 fogEnabled = true;
                 fogDensity = 0.65f;
                 heightFogStrength = 0.55f;
@@ -392,6 +407,7 @@ public final class AetherConfig {
                 particleDensity = 1.15f;
                 maxCustomParticles = 520;
                 sunbeamDustEnabled = true;
+                fallingLeavesEnabled = true;
                 sparksEnabled = true;
                 postProcessEnabled = true;
                 bloomEnabled = true;

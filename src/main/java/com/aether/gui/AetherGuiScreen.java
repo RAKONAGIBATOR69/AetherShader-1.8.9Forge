@@ -185,9 +185,15 @@ public final class AetherGuiScreen extends GuiScreen {
             }, depthReason));
             y += rowH + gap;
 
-            widgets.add(new AetherToggle(contentX, y, contentW, rowH, "God Rays (Sun Shafts)", new AetherToggle.ValueAccess() {
+            widgets.add(new AetherToggle(contentX, y, contentW, rowH, "God & Moon Rays (Through Leaves)", new AetherToggle.ValueAccess() {
                 @Override public boolean get() { return cfg.godRaysEnabled; }
-                @Override public void set(boolean v) { cfg.godRaysEnabled = v; cfg.markCustom(); }
+                @Override public void set(boolean v) { cfg.godRaysEnabled = v; cfg.moonRaysEnabled = v; cfg.markCustom(); }
+            }, depthReason));
+            y += rowH + gap;
+
+            widgets.add(new AetherToggle(contentX, y, contentW, rowH, "Sun Optical Lens Flare", new AetherToggle.ValueAccess() {
+                @Override public boolean get() { return cfg.lensFlareEnabled; }
+                @Override public void set(boolean v) { cfg.lensFlareEnabled = v; cfg.markCustom(); }
             }, depthReason));
             y += rowH + gap;
 
@@ -229,9 +235,15 @@ public final class AetherGuiScreen extends GuiScreen {
             }, null));
             y += rowH + gap;
 
-            widgets.add(new AetherToggle(contentX, y, contentW, rowH, "Multi-Slice Volumetric Clouds (High)", new AetherToggle.ValueAccess() {
+            widgets.add(new AetherToggle(contentX, y, contentW, rowH, "3D Volumetric Clouds", new AetherToggle.ValueAccess() {
                 @Override public boolean get() { return cfg.volumetricCloudsEnabled; }
                 @Override public void set(boolean v) { cfg.volumetricCloudsEnabled = v; cfg.markCustom(); }
+            }, null));
+            y += rowH + gap;
+
+            widgets.add(new AetherToggle(contentX, y, contentW, rowH, "Falling Leaf Particles", new AetherToggle.ValueAccess() {
+                @Override public boolean get() { return cfg.fallingLeavesEnabled; }
+                @Override public void set(boolean v) { cfg.fallingLeavesEnabled = v; cfg.markCustom(); }
             }, null));
             y += rowH + gap;
 
@@ -318,9 +330,11 @@ public final class AetherGuiScreen extends GuiScreen {
         fontRendererObj.drawString("FBO: " + rep.fboBackendName + "  |  DepthBlit: " + rep.canSampleDepth()
                 + "  |  FloatTex: " + rep.floatTextureSupported, x, y, 0xFF94A3B8);
         y += 12;
+        fontRendererObj.drawString("OptiFine: " + engine.getOptiFineCompat().getStatusLabel(), x, y, 0xFFCBD5E1);
+        y += 12;
         fontRendererObj.drawString(String.format("1%% Low: %.1f FPS  |  Tracked GL Handles: %d",
                 ftm.getOnePercentLowFps(), engine.getTrackedResourceCount()), x, y, 0xFF9EE4FF);
-        y += 16;
+        y += 14;
 
         List<AetherEffect> effects = engine.getPipeline().getAllEffects();
         for (int i = 0; i < effects.size(); i++) {

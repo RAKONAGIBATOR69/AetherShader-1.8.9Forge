@@ -68,12 +68,17 @@ gradle wrapper --gradle-version 8.8
 
 ---
 
-## Installing the Built Mod
+## Installing the Mod (Standalone Forge 1.8.9)
 
 1. Install **Minecraft Forge 1.8.9 (`11.15.1.2318`)**.
-2. Copy `build/libs/aether-renderer-1.8.9-1.0.0.jar` into `.minecraft/mods/`.
-3. Launch Minecraft 1.8.9 (OptiFine is **not** needed).
-4. Press **`K`** in a world to open the AETHER Renderer settings menu and verify your GPU info in the **Performance & GPU** tab.
+2. Download `aether-renderer-1.8.9-1.0.0.jar` from **GitHub Releases** and place it directly into `.minecraft/mods/`.
+3. **No OptiFine and no external shaderpacks are required** — all shaders, shadows, volumetric clouds, sky, water reflections, and particles are built directly into the Forge mod. *(If OptiFine happens to be installed with its own shaders turned OFF, AETHER runs alongside OptiFine's FPS tweaks; if a third-party OptiFine shaderpack is activated, AETHER automatically yields to prevent conflicts.)*
+4. Launch Minecraft 1.8.9 and press **`K`** in a world to configure profiles (`Potato`, `Low`, `Balanced`, `High`), individual effects, and GPU diagnostics.
+5. Built-in mod features:
+   - **Expanded Shadows**: Terrain blocks (via `blocksLight()`), leaves, slabs, fences, crops, entities, and tile entities (chests, signs, banners) with Bayer-rotated 4-tap PCF.
+   - **Custom Sky, 3D Volumetric Clouds & Anti-Banding**: Bayer-jittered 3D raymarched clouds with sun silver-lining and early ray exit, night aurora, 4x4 ordered dithering, and seamless horizon-fog blending.
+   - **Leaf-Filtered Sun/Moon Rays & Sun Lens Flare**: Jittered radial shafts piercing tree canopies, soft 5-tap occluded sun glare + optical bokeh ghosts.
+   - **Animated Water, Wind & Falling Leaf Particles**: World-locked Fresnel water reflections/sparkles, traveling meadow/forest wind gusts on grass & outer leaf crowns, rain puddle sheen, and biome-tinted falling leaf particles.
 
 ---
 

@@ -12,6 +12,27 @@ uniform float uContrast;
 
 varying vec2 vTexCoord;
 
+float bayer4x4(vec2 fragCoord) {
+    vec2 p = mod(floor(fragCoord), 4.0);
+    int idx = int(p.x) + int(p.y) * 4;
+    if (idx == 0) return 0.0 / 16.0;
+    if (idx == 1) return 8.0 / 16.0;
+    if (idx == 2) return 2.0 / 16.0;
+    if (idx == 3) return 10.0 / 16.0;
+    if (idx == 4) return 12.0 / 16.0;
+    if (idx == 5) return 4.0 / 16.0;
+    if (idx == 6) return 14.0 / 16.0;
+    if (idx == 7) return 6.0 / 16.0;
+    if (idx == 8) return 3.0 / 16.0;
+    if (idx == 9) return 11.0 / 16.0;
+    if (idx == 10) return 1.0 / 16.0;
+    if (idx == 11) return 9.0 / 16.0;
+    if (idx == 12) return 15.0 / 16.0;
+    if (idx == 13) return 7.0 / 16.0;
+    if (idx == 14) return 13.0 / 16.0;
+    return 5.0 / 16.0;
+}
+
 void main() {
     vec4 src = texture2D(uScene, vTexCoord);
     vec3 col = src.rgb;
@@ -25,9 +46,13 @@ void main() {
     vec3 x = max(col, vec3(0.0));
     col = (x * (2.25 * x + 0.10)) / (x * (2.15 * x + 0.58) + 0.06);
 
-    // Saturation
+    // Gentle vibrance + saturation curve without clipping highlights
+    float maxC = max(col.r, max(col.g, col.b));
+    float minC = min(col.r, min(col.g, col.b));
+    float satVal = maxC - minC;
     float lum = dot(col, vec3(0.299, 0.587, 0.114));
-    col = mix(vec3(lum), col, uSaturation);
+    float vibSat = uSaturation * (1.0 + (1.0 - satVal) * 0.10);
+    col = mix(vec3(lum), col, vibSat);
 
     // Contrast around midpoint
     col = (col - 0.5) * uContrast + 0.5;
@@ -46,5 +71,8 @@ void main() {
         col = pow(col, vec3(1.0 / max(uGamma, 0.4)));
     }
 
-    gl_FragColor = vec4(col, src.a);
+    // Final 8-bit ordered dither prevents sky/fog gradient banding on weak GPUs
+    col += (bayer4x4(gl_FragCoord.xy) - 0.5) / 255.0;
+
+    gl_FragColor = vec4(clamp(col, 0.0, 1.0), src.a);
 }

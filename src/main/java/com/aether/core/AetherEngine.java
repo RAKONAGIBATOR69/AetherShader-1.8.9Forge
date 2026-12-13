@@ -12,6 +12,7 @@ import com.aether.effects.sky.SkyEffect;
 import com.aether.effects.vegetation.VegetationWindEffect;
 import com.aether.effects.water.WaterEffect;
 import com.aether.integration.EntityRenderIntegration;
+import com.aether.integration.OptiFineCompat;
 import com.aether.integration.WeatherIntegration;
 import com.aether.integration.WorldRenderHooks;
 import com.aether.performance.DynamicQualityController;
@@ -39,6 +40,7 @@ public final class AetherEngine {
     private final WorldRenderHooks worldHooks = new WorldRenderHooks();
     private final WeatherIntegration weatherIntegration = new WeatherIntegration();
     private final EntityRenderIntegration entityIntegration = new EntityRenderIntegration();
+    private final OptiFineCompat optiFineCompat = new OptiFineCompat();
     private final FrameTimeMonitor frameTimeMonitor = new FrameTimeMonitor();
     private final DynamicQualityController dynamicQuality;
     private final RenderPipeline pipeline = new RenderPipeline();
@@ -119,6 +121,10 @@ public final class AetherEngine {
 
     public void onRenderWorldLast(float partialTicks) {
         if (!config.enabled) {
+            return;
+        }
+        if (optiFineCompat.isOptiFineShaderActive()) {
+            // Yield smoothly to active OptiFine shaderpack to prevent FBO/shadow conflicts
             return;
         }
         Minecraft mc = Minecraft.getMinecraft();
@@ -216,6 +222,10 @@ public final class AetherEngine {
 
     public WorldRenderHooks getWorldHooks() {
         return worldHooks;
+    }
+
+    public OptiFineCompat getOptiFineCompat() {
+        return optiFineCompat;
     }
 
     public int getTrackedResourceCount() {

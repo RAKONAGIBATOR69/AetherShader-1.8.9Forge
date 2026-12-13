@@ -24,5 +24,7 @@ hs_err_pid*.log
 .DS_Store
 Thumbs.db
 
-# AI Studio platform metadata
+# AI Studio platform & local preview files (excluded from Forge GitHub repo)
 metadata.json
+package.json
+preview-server.mjs

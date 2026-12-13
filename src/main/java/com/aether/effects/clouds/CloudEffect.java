@@ -68,6 +68,7 @@ public final class CloudEffect extends AetherEffect {
         ctx.uniforms.setVec3(cloudShader.getUniformLocation("uCameraPos"),
                 (float) ctx.worldHooks.cameraX, (float) ctx.worldHooks.cameraY, (float) ctx.worldHooks.cameraZ);
         ctx.uniforms.setVec3(cloudShader.getUniformLocation("uSunDir"), ctx.worldHooks.sunDirection);
+        ctx.uniforms.setVec3(cloudShader.getUniformLocation("uFogColor"), ctx.worldHooks.fogColor);
         ctx.uniforms.setFloat(cloudShader.getUniformLocation("uTime"), ctx.worldHooks.elapsedSeconds);
         ctx.uniforms.setFloat(cloudShader.getUniformLocation("uCloudSpeed"), ctx.config.cloudSpeed);
         ctx.uniforms.setFloat(cloudShader.getUniformLocation("uDayFactor"), ctx.worldHooks.dayFactor);
