@@ -1,0 +1,16 @@
+[
+{
+  "modid": "aether",
+  "name": "AETHER Renderer",
+  "description": "Lightweight modular OpenGL 2.1 / GLSL 1.20 graphics engine for Minecraft Forge 1.8.9, built for legacy and low-end GPUs.",
+  "version": "${version}",
+  "mcversion": "${mcversion}",
+  "url": "https://github.com/aether-renderer/aether-renderer",
+  "updateUrl": "",
+  "authorList": ["AETHER Team"],
+  "credits": "Minecraft Forge 1.8.9, MCP stable_22, LWJGL 2",
+  "logoFile": "",
+  "screenshots": [],
+  "dependencies": []
+}
+]

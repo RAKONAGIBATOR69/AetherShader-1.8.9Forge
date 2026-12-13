@@ -1,0 +1,6 @@
+{
+  "name": "AETHER Renderer",
+  "description": "Modular OpenGL 2.1 / GLSL 1.20 graphics engine mod for Minecraft Forge 1.8.9 designed for low-end and legacy GPUs.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

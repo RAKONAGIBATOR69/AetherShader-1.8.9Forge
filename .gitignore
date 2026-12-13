@@ -1,0 +1,31 @@
+# Gradle & Loom
+.gradle/
+build/
+run/
+out/
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+bin/
+
+# Logs & OS
+*.log
+hs_err_pid*.log
+.DS_Store
+Thumbs.db
+
+# Node / Web workspace leftovers (not part of Forge mod)
+node_modules/
+dist/
+coverage/
+.env*
+!.env.example

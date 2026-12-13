@@ -1,0 +1,70 @@
+plugins {
+    id 'java'
+    id 'gg.essential.loom' version '1.6.21'
+}
+
+version = project.mod_version
+group = project.mod_group
+archivesBaseName = 'aether-renderer-1.8.9'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(8)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    sourceCompatibility = '1.8'
+    targetCompatibility = '1.8'
+}
+
+loom {
+    runConfigs {
+        client {
+            ideConfigGenerated = true
+            runDir = 'run'
+            programArg '--tweakClass'
+            programArg 'net.minecraftforge.fml.common.launcher.FMLTweaker'
+        }
+    }
+    forge {
+        pack200()
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://repo.essential.gg/repository/maven-public/' }
+    maven { url = 'https://maven.minecraftforge.net/' }
+    maven { url = 'https://libraries.minecraft.net/' }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.mc_version}"
+    mappings "${project.mcp_mappings}"
+    forge "net.minecraftforge:forge:${project.forge_version}"
+
+    testImplementation 'junit:junit:4.13.2'
+}
+
+processResources {
+    inputs.property 'version', project.version
+    inputs.property 'mcversion', project.mc_version
+
+    filesMatching('mcmod.info') {
+        expand 'version': project.version, 'mcversion': project.mc_version
+    }
+}
+
+jar {
+    manifest {
+        attributes(
+            'Specification-Title': 'AETHER Renderer',
+            'Specification-Vendor': 'AETHER Team',
+            'Specification-Version': project.version,
+            'Implementation-Title': project.name,
+            'Implementation-Version': project.version
+        )
+    }
+}
