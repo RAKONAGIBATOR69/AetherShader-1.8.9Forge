@@ -1,6 +1,7 @@
 # Gradle & Loom
 .gradle/
 build/
+release-assets/
 run/
 out/
 *.jar
@@ -23,9 +24,5 @@ hs_err_pid*.log
 .DS_Store
 Thumbs.db
 
-# Node / Web workspace leftovers (not part of Forge mod)
-node_modules/
-dist/
-coverage/
-.env*
-!.env.example
+# AI Studio platform metadata
+metadata.json
